@@ -1,0 +1,702 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>My Schedule | SmartSchedule</title>
+
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <!-- NAVBAR -->
+    <header class="navbar">
+
+        <div class="logo">
+            Smart<span>Schedule</span>
+        </div>
+
+        <nav>
+            <a href="index.html">Home</a>
+            <a href="routine.html">My Routine</a>
+            <a href="schedule.html" class="active">Schedule</a>
+            <a href="goals.html">Goals</a>
+            <a href="progress.html">Progress</a>
+        </nav>
+
+        <button class="profile-btn">Profile</button>
+
+    </header>
+
+
+    <!-- MAIN -->
+    <main class="schedule-page">
+
+        <div class="page-heading">
+
+            <p class="small-title">YOUR DAILY PLAN</p>
+
+            <h1>My Schedule</h1>
+
+            <p>
+                Your personalized schedule based on your routine and goals.
+            </p>
+
+        </div>
+
+
+        <!-- SCHEDULE CARD -->
+        <section class="schedule-card-page">
+
+            <div class="schedule-top">
+
+                <div>
+                    <p>Today's Plan</p>
+                    <h2 id="scheduleDate"></h2>
+                </div>
+
+                <div class="date-icon">
+                    📅
+                </div>
+
+            </div>
+
+
+            <!-- GENERATED SCHEDULE -->
+            <div id="generatedSchedule">
+            </div>
+
+
+            <!-- EMPTY MESSAGE -->
+            <div id="emptySchedule" style="display: none;">
+
+                <h3>No schedule found</h3>
+
+                <p>
+                    Please create your routine first.
+                </p>
+
+                <a href="routine.html">
+                    Create My Routine →
+                </a>
+
+            </div>
+
+        </section>
+
+
+        <!-- BUTTONS -->
+        <section class="schedule-actions">
+
+            <a href="routine.html" class="secondary-btn">
+                ← Edit Routine
+            </a>
+
+            <button
+                type="button"
+                id="regenerateSchedule"
+                class="primary-btn">
+                Regenerate Schedule
+            </button>
+
+        </section>
+
+    </main>
+
+
+    <!-- FOOTER -->
+    <footer>
+
+        <p>
+            © 2026 SmartSchedule. Plan smarter. Live better.
+        </p>
+
+    </footer>
+
+
+    <!-- SCHEDULE JAVASCRIPT -->
+    <script>
+
+        // ==========================================
+        // DATA
+        // ==========================================
+
+        let activities = [];
+        let goals = [];
+        let wakeTime = "";
+        let sleepTime = "";
+
+
+        // ==========================================
+        // HTML ELEMENTS
+        // ==========================================
+
+        const scheduleContainer =
+            document.getElementById("generatedSchedule");
+
+        const emptySchedule =
+            document.getElementById("emptySchedule");
+
+        const regenerateButton =
+            document.getElementById("regenerateSchedule");
+
+        const scheduleDate =
+            document.getElementById("scheduleDate");
+
+
+        // ==========================================
+        // TODAY'S DATE
+        // ==========================================
+
+        const today = new Date();
+
+        scheduleDate.textContent =
+            today.toLocaleDateString("en-IN", {
+                weekday: "long",
+                day: "numeric",
+                month: "long"
+            });
+
+
+        // ==========================================
+        // LOAD LATEST SAVED DATA
+        // ==========================================
+
+        function loadLatestData() {
+
+            try {
+
+                activities =
+                    JSON.parse(
+                        localStorage.getItem("activities")
+                    ) || [];
+
+                goals =
+                    JSON.parse(
+                        localStorage.getItem("goals")
+                    ) || [];
+
+            } catch (error) {
+
+                console.error(
+                    "Error reading activities/goals:",
+                    error
+                );
+
+                activities = [];
+                goals = [];
+            }
+
+
+            wakeTime =
+                localStorage.getItem("wakeTime") || "";
+
+            sleepTime =
+                localStorage.getItem("sleepTime") || "";
+        }
+
+
+        // ==========================================
+        // LOAD SCHEDULE
+        // ==========================================
+
+        function loadSchedule() {
+
+            loadLatestData();
+
+            scheduleContainer.innerHTML = "";
+
+
+            // No saved data
+            if (
+                activities.length === 0 &&
+                goals.length === 0 &&
+                wakeTime === ""
+            ) {
+
+                scheduleContainer.style.display = "none";
+
+                emptySchedule.style.display = "block";
+
+                return;
+            }
+
+
+            scheduleContainer.style.display = "block";
+
+            emptySchedule.style.display = "none";
+
+
+            createSchedule();
+
+        }
+
+
+        // ==========================================
+        // CREATE SCHEDULE
+        // ==========================================
+
+        function createSchedule() {
+
+            let schedule = [];
+
+
+            // --------------------------------------
+            // WAKE UP
+            // --------------------------------------
+
+            if (wakeTime !== "") {
+
+                schedule.push({
+
+                    time: wakeTime,
+
+                    name: "Wake Up",
+
+                    type: "Routine",
+
+                    duration: "Start your day",
+
+                    start:
+                        convertToMinutes(wakeTime)
+
+                });
+
+            }
+
+
+            // --------------------------------------
+            // FIXED ACTIVITIES
+            // --------------------------------------
+
+            let fixedActivities = [];
+
+
+            activities.forEach(function (activity) {
+
+                const start =
+                    convertToMinutes(
+                        activity.startTime
+                    );
+
+                const end =
+                    convertToMinutes(
+                        activity.endTime
+                    );
+
+
+                fixedActivities.push({
+
+                    start: start,
+                    end: end
+
+                });
+
+
+                schedule.push({
+
+                    time:
+                        activity.startTime,
+
+                    name:
+                        activity.name,
+
+                    type:
+                        "Fixed Activity",
+
+                    duration:
+                        activity.startTime +
+                        " - " +
+                        activity.endTime,
+
+                    start:
+                        start
+
+                });
+
+            });
+
+
+            // Sort fixed activities
+            fixedActivities.sort(function (a, b) {
+
+                return a.start - b.start;
+
+            });
+
+
+            // --------------------------------------
+            // REGENERATION COUNT
+            // --------------------------------------
+
+            let regenerationCount =
+                parseInt(
+                    sessionStorage.getItem(
+                        "regenerationCount"
+                    )
+                ) || 0;
+
+
+            // --------------------------------------
+            // START GOALS
+            // --------------------------------------
+
+            let goalStartTime =
+                17 * 60 +
+                (regenerationCount * 30);
+
+
+            // After 9 PM, start again from 5 PM
+            if (goalStartTime >= 21 * 60) {
+
+                goalStartTime = 17 * 60;
+
+            }
+
+
+            // --------------------------------------
+            // ADD GOALS
+            // --------------------------------------
+
+            goals.forEach(function (goal) {
+
+                const duration =
+                    parseInt(goal.minutes) || 30;
+
+
+                // Find a time that doesn't overlap
+                // with a fixed activity
+
+                goalStartTime =
+                    findFreeStartTime(
+                        goalStartTime,
+                        duration,
+                        fixedActivities
+                    );
+
+
+                const goalEndTime =
+                    goalStartTime + duration;
+
+
+                schedule.push({
+
+                    time:
+                        minutesToTime(
+                            goalStartTime
+                        ),
+
+                    name:
+                        goal.name,
+
+                    type:
+                        "Goal",
+
+                    duration:
+                        duration +
+                        " minutes",
+
+                    start:
+                        goalStartTime
+
+                });
+
+
+                // Leave 15-minute break
+                goalStartTime =
+                    goalEndTime + 15;
+
+            });
+
+
+            // --------------------------------------
+            // SORT COMPLETE SCHEDULE
+            // --------------------------------------
+
+            schedule.sort(function (a, b) {
+
+                return a.start - b.start;
+
+            });
+
+
+            // --------------------------------------
+            // DISPLAY
+            // --------------------------------------
+
+            schedule.forEach(function (item) {
+
+                const scheduleItem =
+                    document.createElement("div");
+
+                scheduleItem.className =
+                    "schedule-item";
+
+
+                scheduleItem.innerHTML = `
+
+                    <div class="schedule-time">
+                        ${formatTime(item.time)}
+                    </div>
+
+                    <div class="schedule-line">
+
+                        <div class="schedule-dot"></div>
+
+                    </div>
+
+                    <div class="schedule-content">
+
+                        <h3>
+                            ${item.name}
+                        </h3>
+
+                        <p>
+                            ${item.duration}
+                        </p>
+
+                        <span class="task-badge">
+                            ${item.type}
+                        </span>
+
+                    </div>
+
+                `;
+
+
+                scheduleContainer.appendChild(
+                    scheduleItem
+                );
+
+            });
+
+        }
+
+
+        // ==========================================
+        // FIND FREE START TIME
+        // ==========================================
+
+        function findFreeStartTime(
+            startTime,
+            duration,
+            fixedActivities
+        ) {
+
+            let currentTime =
+                startTime;
+
+
+            let conflict = true;
+
+
+            while (conflict) {
+
+                conflict = false;
+
+
+                for (
+                    let i = 0;
+                    i < fixedActivities.length;
+                    i++
+                ) {
+
+                    const activity =
+                        fixedActivities[i];
+
+
+                    const goalEnd =
+                        currentTime + duration;
+
+
+                    // Check overlap
+                    if (
+                        currentTime < activity.end &&
+                        goalEnd > activity.start
+                    ) {
+
+                        currentTime =
+                            activity.end;
+
+                        conflict = true;
+
+                        break;
+
+                    }
+
+                }
+
+            }
+
+
+            return currentTime;
+
+        }
+
+
+        // ==========================================
+        // CONVERT TIME TO MINUTES
+        // ==========================================
+
+        function convertToMinutes(time) {
+
+            if (!time) {
+                return 0;
+            }
+
+
+            const parts =
+                time.split(":");
+
+
+            return (
+                parseInt(parts[0]) * 60 +
+                parseInt(parts[1])
+            );
+
+        }
+
+
+        // ==========================================
+        // MINUTES TO TIME
+        // ==========================================
+
+        function minutesToTime(totalMinutes) {
+
+            totalMinutes =
+                totalMinutes % (24 * 60);
+
+
+            const hours =
+                Math.floor(
+                    totalMinutes / 60
+                );
+
+            const minutes =
+                totalMinutes % 60;
+
+
+            return (
+                String(hours).padStart(2, "0") +
+                ":" +
+                String(minutes).padStart(2, "0")
+            );
+
+        }
+
+
+        // ==========================================
+        // FORMAT TIME
+        // ==========================================
+
+        function formatTime(time) {
+
+            const parts =
+                time.split(":");
+
+
+            let hours =
+                parseInt(parts[0]);
+
+
+            const minutes =
+                parts[1];
+
+
+            const period =
+                hours >= 12
+                    ? "PM"
+                    : "AM";
+
+
+            hours =
+                hours % 12 || 12;
+
+
+            return (
+                hours +
+                ":" +
+                minutes +
+                " " +
+                period
+            );
+
+        }
+
+
+        // ==========================================
+        // REGENERATE SCHEDULE
+        // ==========================================
+
+        regenerateButton.addEventListener(
+            "click",
+            function () {
+
+                // Get current count
+                let count =
+                    parseInt(
+                        sessionStorage.getItem(
+                            "regenerationCount"
+                        )
+                    ) || 0;
+
+
+                // Increase count
+                count++;
+
+
+                // Save count
+                sessionStorage.setItem(
+                    "regenerationCount",
+                    count
+                );
+
+
+                // Reload latest data
+                loadLatestData();
+
+
+                // Clear old schedule
+                scheduleContainer.innerHTML = "";
+
+
+                // Make sure schedule is visible
+                scheduleContainer.style.display = "block";
+
+                emptySchedule.style.display = "none";
+
+
+                // Generate again
+                createSchedule();
+
+
+                // Button feedback
+                regenerateButton.textContent =
+                    "Regenerated ✓";
+
+
+                setTimeout(function () {
+
+                    regenerateButton.textContent =
+                        "Regenerate Schedule";
+
+                }, 1000);
+
+            }
+        );
+
+
+        // ==========================================
+        // FIRST PAGE LOAD
+        // ==========================================
+
+        loadSchedule();
+
+    </script>
+
+</body>
+
+</html>

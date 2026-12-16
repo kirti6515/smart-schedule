@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>My Routine | SmartSchedule</title>
+
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+   <header class="navbar">
+
+    <div class="logo">
+        Smart<span>Schedule</span>
+    </div>
+
+    <nav>
+        <a href="index.html">Home</a>
+        <a href="routine.html" class="active">My Routine</a>
+        <a href="schedule.html">Schedule</a>
+        <a href="goals.html">Goals</a>
+        <a href="progress.html">Progress</a>
+    </nav>
+
+    <button class="profile-btn">Profile</button>
+
+</header>
+
+    <!-- Main Content -->
+    <main class="routine-page">
+
+        <div class="page-heading">
+            <h1>Build Your Routine</h1>
+
+            <p>
+                Tell SmartSchedule about your daily routine,
+                and we'll help you plan your time.
+            </p>
+        </div>
+
+
+        <!-- Basic Routine -->
+        <section class="routine-card">
+
+            <h2>⏰ Basic Routine</h2>
+
+            <div class="form-row">
+
+                <div class="form-group">
+                    <label>Wake Up Time</label>
+                    <input type="time" id="wakeTime">
+                </div>
+
+                <div class="form-group">
+                    <label>Sleep Time</label>
+                    <input type="time" id="sleepTime">
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- Fixed Activities -->
+        <section class="routine-card">
+
+            <h2>📅 Fixed Activities</h2>
+
+            <p class="section-description">
+                Add activities that already have a fixed time in your day.
+            </p>
+
+            <div class="form-row">
+
+                <div class="form-group">
+                    <label>Activity</label>
+                    <input
+                        type="text"
+                        id="activityName"
+                        placeholder="Example: College"
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label>Start Time</label>
+                    <input type="time" id="startTime">
+                </div>
+
+                <div class="form-group">
+                    <label>End Time</label>
+                    <input type="time" id="endTime">
+                </div>
+
+            </div>
+
+            <button class="add-btn" id="addActivity">
+                + Add Activity
+            </button>
+
+            <div id="activityList"></div>
+
+        </section>
+
+
+        <!-- Goals -->
+        <section class="routine-card">
+
+            <h2>🎯 Your Goals</h2>
+
+            <p class="section-description">
+                Add what you want to achieve and how important it is.
+            </p>
+
+            <div class="form-row">
+
+                <div class="form-group">
+                    <label>Goal</label>
+                    <input
+                        type="text"
+                        id="goalName"
+                        placeholder="Example: DSA Practice"
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label>Daily Time</label>
+
+                    <select id="goalTime">
+                        <option value="30">30 minutes</option>
+                        <option value="60">1 hour</option>
+                        <option value="90">1.5 hours</option>
+                        <option value="120">2 hours</option>
+                    </select>
+
+                </div>
+
+                <div class="form-group">
+                    <label>Priority</label>
+
+                    <select id="priority">
+                        <option value="high">High</option>
+                        <option value="medium">Medium</option>
+                        <option value="low">Low</option>
+                    </select>
+
+                </div>
+
+            </div>
+
+            <button class="add-btn" id="addGoal">
+                + Add Goal
+            </button>
+
+            <div id="goalList"></div>
+
+        </section>
+
+
+        <!-- Reminder -->
+        <section class="routine-card">
+
+            <h2>🔔 Reminders</h2>
+
+            <p class="section-description">
+                Choose how early you want to be reminded before a task.
+            </p>
+
+            <div class="reminder-options">
+
+                <label>
+                    <input type="checkbox" id="enableReminder">
+                    Enable reminders
+                </label>
+
+                <select id="reminderTime">
+                    <option value="5">5 minutes before</option>
+                    <option value="10">10 minutes before</option>
+                    <option value="15">15 minutes before</option>
+                    <option value="30">30 minutes before</option>
+                </select>
+
+            </div>
+
+        </section>
+
+
+        <!-- Generate -->
+        <section class="generate-section">
+
+            <button class="generate-btn" id="generateSchedule">
+                Generate My Schedule →
+            </button>
+
+        </section>
+
+    </main>
+
+
+    <footer>
+        <p>© 2026 SmartSchedule. Plan smarter. Live better.</p>
+    </footer>
+
+    <script src="script.js"></script>
+</body>
+</html>

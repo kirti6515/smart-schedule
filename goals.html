@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Goals | SmartSchedule</title>
+
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <!-- Navigation Bar -->
+    <header class="navbar">
+
+        <div class="logo">
+            Smart<span>Schedule</span>
+        </div>
+
+        <nav>
+            <a href="index.html">Home</a>
+            <a href="routine.html">My Routine</a>
+            <a href="goals.html" class="active">Goals</a>
+            <a href="schedule.html">Schedule</a>
+            <a href="progress.html">Progress</a>
+        </nav>
+
+        <button class="profile-btn">Profile</button>
+
+    </header>
+
+
+    <!-- Main Content -->
+    <main class="goals-page">
+
+        <div class="page-heading">
+
+            <p class="small-title">SET • PRIORITIZE • ACHIEVE</p>
+
+            <h1>My Goals</h1>
+
+            <p>
+                Set your goals and decide how much time you want to spend
+                on them every day.
+            </p>
+
+        </div>
+
+
+        <!-- Add Goal -->
+        <section class="goals-card">
+
+            <h2>🎯 Add New Goal</h2>
+
+            <div class="form-row">
+
+                <div class="form-group">
+
+                    <label>Goal Name</label>
+
+                    <input
+                        type="text"
+                        id="newGoalName"
+                        placeholder="Example: DSA Practice">
+
+                </div>
+
+
+                <div class="form-group">
+
+                    <label>Daily Time</label>
+
+                    <select id="newGoalTime">
+
+                        <option value="30">
+                            30 minutes
+                        </option>
+
+                        <option value="60">
+                            1 hour
+                        </option>
+
+                        <option value="90">
+                            1.5 hours
+                        </option>
+
+                        <option value="120">
+                            2 hours
+                        </option>
+
+                    </select>
+
+                </div>
+
+
+                <div class="form-group">
+
+                    <label>Priority</label>
+
+                    <select id="newGoalPriority">
+
+                        <option value="high">
+                            High
+                        </option>
+
+                        <option value="medium">
+                            Medium
+                        </option>
+
+                        <option value="low">
+                            Low
+                        </option>
+
+                    </select>
+
+                </div>
+
+            </div>
+
+
+            <button
+                class="add-btn"
+                id="saveGoal">
+
+                + Add Goal
+
+            </button>
+
+        </section>
+
+
+        <!-- Goal List -->
+        <section class="goals-card">
+
+            <div class="goals-title">
+
+                <div>
+                    <h2>📋 My Goals</h2>
+
+                    <p class="section-description">
+                        Your current goals and priorities.
+                    </p>
+                </div>
+
+                <span id="goalCount">
+                    0 Goals
+                </span>
+
+            </div>
+
+
+            <div id="goalsList">
+
+                <!-- Goals will appear here -->
+
+            </div>
+
+
+            <div id="noGoals">
+
+                <h3>No goals added yet</h3>
+
+                <p>
+                    Add your first goal to start planning your day.
+                </p>
+
+            </div>
+
+        </section>
+
+
+        <!-- Schedule Button -->
+        <section class="goal-actions">
+
+            <a
+                href="routine.html"
+                class="secondary-btn">
+
+                ← My Routine
+
+            </a>
+
+            <a
+                href="schedule.html"
+                class="primary-btn">
+
+                View My Schedule →
+
+            </a>
+
+        </section>
+
+    </main>
+
+
+    <!-- Footer -->
+    <footer>
+
+        <p>
+            © 2026 SmartSchedule. Plan smarter. Live better.
+        </p>
+
+    </footer>
+
+
+    <script src="script.js"></script>
+
+
+    <!-- Goals JavaScript -->
+    <script>
+
+        // ==========================================
+        // GOALS PAGE
+        // ==========================================
+
+        const saveGoalButton =
+            document.getElementById("saveGoal");
+
+        const goalsList =
+            document.getElementById("goalsList");
+
+        const noGoals =
+            document.getElementById("noGoals");
+
+        const goalCount =
+            document.getElementById("goalCount");
+
+
+        // Get existing goals
+        let goals =
+            JSON.parse(localStorage.getItem("goals")) || [];
+
+
+        // Display goals when page opens
+        displayGoals();
+
+
+        // Add new goal
+        saveGoalButton.addEventListener(
+            "click",
+            function () {
+
+                const name =
+                    document.getElementById("newGoalName").value.trim();
+
+                const minutes =
+                    document.getElementById("newGoalTime").value;
+
+                const priority =
+                    document.getElementById("newGoalPriority").value;
+
+
+                if (name === "") {
+
+                    alert("Please enter a goal.");
+
+                    return;
+                }
+
+
+                const goal = {
+
+                    name: name,
+
+                    minutes: parseInt(minutes),
+
+                    priority: priority
+
+                };
+
+
+                goals.push(goal);
+
+
+                // Save to localStorage
+                localStorage.setItem(
+                    "goals",
+                    JSON.stringify(goals)
+                );
+
+
+                // Clear input
+                document.getElementById(
+                    "newGoalName"
+                ).value = "";
+
+
+                displayGoals();
+
+            }
+        );
+
+
+        // ==========================================
+        // DISPLAY GOALS
+        // ==========================================
+
+        function displayGoals() {
+
+            goalsList.innerHTML = "";
+
+
+            if (goals.length === 0) {
+
+                noGoals.style.display = "block";
+
+            } else {
+
+                noGoals.style.display = "none";
+
+            }
+
+
+            goalCount.textContent =
+                goals.length +
+                (goals.length === 1 ? " Goal" : " Goals");
+
+
+            goals.forEach(function (goal, index) {
+
+                const goalItem =
+                    document.createElement("div");
+
+                goalItem.className =
+                    "goal-item";
+
+
+                goalItem.innerHTML = `
+
+                    <div class="goal-info">
+
+                        <h3>
+                            ${goal.name}
+                        </h3>
+
+                        <p>
+                            ${goal.minutes} minutes per day
+                        </p>
+
+                    </div>
+
+                    <div class="goal-right">
+
+                        <span class="priority-badge ${goal.priority}">
+                            ${goal.priority}
+                        </span>
+
+                        <button
+                            class="delete-goal"
+                            onclick="deleteGoal(${index})">
+
+                            Remove
+
+                        </button>
+
+                    </div>
+
+                `;
+
+
+                goalsList.appendChild(goalItem);
+
+            });
+
+        }
+
+
+        // ==========================================
+        // DELETE GOAL
+        // ==========================================
+
+        function deleteGoal(index) {
+
+            goals.splice(index, 1);
+
+
+            localStorage.setItem(
+                "goals",
+                JSON.stringify(goals)
+            );
+
+
+            displayGoals();
+
+        }
+
+    </script>
+
+</body>
+
+</html>

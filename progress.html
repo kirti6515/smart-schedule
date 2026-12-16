@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Progress | SmartSchedule</title>
+
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <!-- Navigation -->
+    <header class="navbar">
+
+        <div class="logo">
+            Smart<span>Schedule</span>
+        </div>
+
+        <nav>
+            <a href="index.html">Home</a>
+            <a href="routine.html">My Routine</a>
+            <a href="goals.html">Goals</a>
+            <a href="schedule.html">Schedule</a>
+            <a href="progress.html" class="active">Progress</a>
+        </nav>
+
+        <button class="profile-btn">Profile</button>
+
+    </header>
+
+
+    <!-- Main -->
+    <main class="progress-page">
+
+        <div class="page-heading">
+
+            <p class="small-title">TRACK • IMPROVE • ACHIEVE</p>
+
+            <h1>My Progress</h1>
+
+            <p>
+                Track your daily tasks and see how consistently
+                you are working toward your goals.
+            </p>
+
+        </div>
+
+
+        <!-- Progress Overview -->
+        <section class="progress-overview">
+
+            <div class="progress-card">
+
+                <div class="progress-circle">
+
+                    <span id="progressPercentage">
+                        0%
+                    </span>
+
+                </div>
+
+                <h3>Today's Progress</h3>
+
+                <p id="progressMessage">
+                    Start completing your tasks.
+                </p>
+
+            </div>
+
+
+            <div class="progress-stat">
+
+                <div class="stat-icon">
+                    ✅
+                </div>
+
+                <div>
+                    <h3 id="completedCount">0</h3>
+                    <p>Completed Tasks</p>
+                </div>
+
+            </div>
+
+
+            <div class="progress-stat">
+
+                <div class="stat-icon">
+                    ⏳
+                </div>
+
+                <div>
+                    <h3 id="pendingCount">0</h3>
+                    <p>Pending Tasks</p>
+                </div>
+
+            </div>
+
+
+            <div class="progress-stat">
+
+                <div class="stat-icon">
+                    🎯
+                </div>
+
+                <div>
+                    <h3 id="goalCount">0</h3>
+                    <p>Active Goals</p>
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- Today's Tasks -->
+        <section class="progress-section">
+
+            <div class="progress-section-header">
+
+                <div>
+
+                    <h2>📋 Today's Tasks</h2>
+
+                    <p>
+                        Mark tasks as completed to update your progress.
+                    </p>
+
+                </div>
+
+            </div>
+
+
+            <div id="taskList">
+
+                <!-- Tasks will appear here -->
+
+            </div>
+
+
+            <div id="noTasks">
+
+                <h3>No tasks available</h3>
+
+                <p>
+                    Create your routine and schedule first.
+                </p>
+
+                <a href="routine.html">
+                    Create Routine →
+                </a>
+
+            </div>
+
+        </section>
+
+
+        <!-- Goal Progress -->
+        <section class="progress-section">
+
+            <h2>🎯 Goal Progress</h2>
+
+            <p class="section-description">
+                Your current goals.
+            </p>
+
+            <div id="goalProgressList">
+
+                <!-- Goals will appear here -->
+
+            </div>
+
+        </section>
+
+    </main>
+
+
+    <!-- Footer -->
+    <footer>
+
+        <p>
+            © 2026 SmartSchedule. Plan smarter. Live better.
+        </p>
+
+    </footer>
+
+
+    <script src="script.js"></script>
+
+
+    <script>
+
+        // ==========================================
+        // PROGRESS PAGE
+        // ==========================================
+
+        const goals =
+            JSON.parse(localStorage.getItem("goals")) || [];
+
+        const activities =
+            JSON.parse(localStorage.getItem("activities")) || [];
+
+
+        // ==========================================
+        // CREATE TASKS
+        // ==========================================
+
+        let tasks = [];
+
+
+        activities.forEach(function (activity) {
+
+            tasks.push({
+
+                name: activity.name,
+
+                time:
+                    activity.startTime +
+                    " - " +
+                    activity.endTime,
+
+                type: "Fixed Activity",
+
+                completed: false
+
+            });
+
+        });
+
+
+        goals.forEach(function (goal) {
+
+            tasks.push({
+
+                name: goal.name,
+
+                time:
+                    goal.minutes +
+                    " minutes",
+
+                type: "Goal",
+
+                completed: false
+
+            });
+
+        });
+
+
+        // Load previously completed tasks
+        const savedTasks =
+            JSON.parse(
+                localStorage.getItem("progressTasks")
+            );
+
+
+        if (savedTasks) {
+
+            tasks = savedTasks;
+
+        }
+
+
+        // ==========================================
+        // DISPLAY TASKS
+        // ==========================================
+
+        const taskList =
+            document.getElementById("taskList");
+
+        const noTasks =
+            document.getElementById("noTasks");
+
+
+        function displayTasks() {
+
+            taskList.innerHTML = "";
+
+
+            if (tasks.length === 0) {
+
+                noTasks.style.display = "block";
+
+                return;
+
+            }
+
+
+            noTasks.style.display = "none";
+
+
+            tasks.forEach(function (task, index) {
+
+                const taskItem =
+                    document.createElement("div");
+
+                taskItem.className =
+                    "progress-task";
+
+
+                if (task.completed) {
+
+                    taskItem.classList.add("completed");
+
+                }
+
+
+                taskItem.innerHTML = `
+
+                    <div class="task-check">
+
+                        <button
+                            onclick="toggleTask(${index})">
+
+                            ${task.completed ? "✓" : ""}
+
+                        </button>
+
+                    </div>
+
+                    <div class="progress-task-info">
+
+                        <h3>
+                            ${task.name}
+                        </h3>
+
+                        <p>
+                            ${task.time} • ${task.type}
+                        </p>
+
+                    </div>
+
+                    <span class="progress-task-status">
+
+                        ${task.completed
+                            ? "Completed"
+                            : "Pending"}
+
+                    </span>
+
+                `;
+
+
+                taskList.appendChild(taskItem);
+
+            });
+
+
+            updateProgress();
+
+        }
+
+
+        // ==========================================
+        // COMPLETE / UNCOMPLETE TASK
+        // ==========================================
+
+        function toggleTask(index) {
+
+            tasks[index].completed =
+                !tasks[index].completed;
+
+
+            localStorage.setItem(
+                "progressTasks",
+                JSON.stringify(tasks)
+            );
+
+
+            displayTasks();
+
+        }
+
+
+        // ==========================================
+        // UPDATE PROGRESS
+        // ==========================================
+
+        function updateProgress() {
+
+            const total =
+                tasks.length;
+
+            const completed =
+                tasks.filter(
+                    task => task.completed
+                ).length;
+
+            const pending =
+                total - completed;
+
+
+            let percentage = 0;
+
+
+            if (total > 0) {
+
+                percentage =
+                    Math.round(
+                        (completed / total) * 100
+                    );
+
+            }
+
+
+            document.getElementById(
+                "progressPercentage"
+            ).textContent =
+                percentage + "%";
+
+
+            document.getElementById(
+                "completedCount"
+            ).textContent =
+                completed;
+
+
+            document.getElementById(
+                "pendingCount"
+            ).textContent =
+                pending;
+
+
+            document.getElementById(
+                "goalCount"
+            ).textContent =
+                goals.length;
+
+
+            const message =
+                document.getElementById(
+                    "progressMessage"
+                );
+
+
+            if (percentage === 0) {
+
+                message.textContent =
+                    "Start completing your tasks.";
+
+            } else if (percentage < 50) {
+
+                message.textContent =
+                    "Good start! Keep going.";
+
+            } else if (percentage < 100) {
+
+                message.textContent =
+                    "Great progress! Almost there.";
+
+            } else {
+
+                message.textContent =
+                    "Excellent! All tasks completed! 🎉";
+
+            }
+
+        }
+
+
+        // ==========================================
+        // GOAL PROGRESS
+        // ==========================================
+
+        function displayGoalProgress() {
+
+            const container =
+                document.getElementById(
+                    "goalProgressList"
+                );
+
+
+            container.innerHTML = "";
+
+
+            goals.forEach(function (goal) {
+
+                const item =
+                    document.createElement("div");
+
+                item.className =
+                    "goal-progress-item";
+
+
+                const relatedTasks =
+                    tasks.filter(
+                        task =>
+                            task.name === goal.name
+                    );
+
+
+                const completed =
+                    relatedTasks.filter(
+                        task => task.completed
+                    ).length;
+
+
+                const percentage =
+                    relatedTasks.length > 0 &&
+                    completed > 0
+                        ? 100
+                        : 0;
+
+
+                item.innerHTML = `
+
+                    <div class="goal-progress-top">
+
+                        <strong>
+                            ${goal.name}
+                        </strong>
+
+                        <span>
+                            ${percentage}%
+                        </span>
+
+                    </div>
+
+                    <div class="progress-bar">
+
+                        <div
+                            class="progress-fill"
+                            style="width:${percentage}%">
+                        </div>
+
+                    </div>
+
+                    <p>
+                        ${goal.minutes} minutes per day
+                        • ${goal.priority} priority
+                    </p>
+
+                `;
+
+
+                container.appendChild(item);
+
+            });
+
+        }
+
+
+        // Start page
+        displayTasks();
+
+        displayGoalProgress();
+
+    </script>
+
+</body>
+
+</html>
